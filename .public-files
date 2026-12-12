@@ -25,6 +25,7 @@ skills/meta-browser-post/scripts/extra-browser.mjs
 skills/meta-browser-post/scripts/intent.mjs
 skills/meta-browser-post/scripts/meta-post.mjs
 skills/meta-browser-post/scripts/native.mjs
+skills/meta-browser-post/scripts/receipt.mjs
 skills/meta-browser-post/scripts/skill-runtime.mjs
 skills/meta-browser-post/scripts/social-post.mjs
 skills/sosoapi-setup/SKILL.md

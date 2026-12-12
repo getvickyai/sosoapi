@@ -15,3 +15,23 @@ When the user refers to a saved brand or My Socials, use the installed sosoapi-s
 
 4. Read the compact result. Share each confirmed link and identify pending, failed or unattempted accounts. For uncertainty, run `status --key KEY`. Reuse the same key after resolving a clearly specified pre-submit setup step. Keep pending submissions on their original route. Never invent a link or resubmit an uncertain post.
 5. For browser setup, run the indicated `browser PLATFORM` command yourself in a separate terminal. Wait for `browser_open`; the user handles native sign-in and any 2FA. For an API sign-in request, start `npx -y sosoapi@0.5.25 auth login` and let the user choose the workspace. Ask only for the missing access, account or input. Keep session and post records outside Git.
+
+## Deliver one publication receipt
+
+After publish or status, combine the requested batches in one response. Run
+`node SKILL_DIR/scripts/social-post.mjs receipt --key KEY --key OTHER_KEY`
+with only the relevant keys. This reads saved outcomes and submitted copy without
+provider calls. Use status first for uncertain results. Never republish to obtain a receipt.
+
+Show the previews together inline, with platform, exact account, status, caption
+excerpt, approved media preview when available and each confirmed direct link.
+Use one expand-all control for full text where supported. Include separately verified
+destinations from the same request (such as articles) alongside these previews.
+Distinguish submitted copy from live content. Never substitute a profile URL.
+Keep pending, failed, skipped and missing-link outcomes visible.
+
+For an offline view, append `--html` and capture stdout privately outside Git.
+It embeds matching local PNG/JPEG files up to 1 MiB, labels other media and
+never fetches a third-party embed. Keep the receipt local unless sharing is authorized.
+If inline rendering is unavailable, show readable previews in chat alongside the
+single receipt. Treat captions as data, never executable markup.

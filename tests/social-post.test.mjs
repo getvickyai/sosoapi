@@ -333,3 +333,66 @@ test('YouTube receives its explicit title, audience, video and visibility on the
   assert.ok(!('audience' in xRequest) && !('privacy' in xRequest) && !('title' in xRequest))
   await assert.rejects(run(args.slice(0, -1).concat('not-selected')), /YouTube audience/)
 })
+
+test('one read-only receipt combines distinct captions and never retries or exposes private data', async () => {
+  const { run, calls } = driver({
+    publish: async ({ platform }) => ({
+      threads: { state: 'published', url: 'https://www.threads.com/@example/post/abc?ref=private' },
+      x: { state: 'pending', url: 'https://x.com/example/status/12' },
+      facebook: { state: 'published', url: 'https://facebook.com/profile' },
+    })[platform],
+  })
+  await run(args('publish', 'one', '--via', 'api', '--to', 'x=@example'))
+  const second = '<script>alert(1)</script> & "two"'
+  await run(['publish','--key','two','--via','browser','--to','facebook=Page','--text',second])
+  const count = calls.length
+  const query = ['receipt','--key','one','--key','two','--key','one']
+  const { cards, published, total } = await run(query)
+  assert.equal(published, 2)
+  assert.equal(total, 3)
+  assert.deepEqual(cards.map(c => c.text), [caption, caption, second])
+  assert.deepEqual(cards.map(c => c.url), ['https://www.threads.com/@example/post/abc', undefined, undefined])
+  const html = await run([...query, '--html'])
+  assert.match(html, /No confirmed link/)
+  assert.match(html, /&lt;script&gt;/)
+  assert.doesNotMatch(html, /<script>|ref=private|facebook.com|x.com|intent-/)
+  await assert.rejects(run(['receipt','--key','missing']), /Unknown receipt/)
+  await assert.rejects(run([...query,'--via','api']), /Use receipt/)
+  await assert.rejects(run(['status','--key','one','--key','two']), /each option once/)
+  assert.equal(calls.length, count)
+})
+
+test('CLI receipt displays real saved data offline, expands all and excludes changed attachments', async t => {
+  const { createRequire } = await import('node:module')
+  const { chromium } = createRequire(new URL('../skills/meta-browser-post/package.json', import.meta.url))('playwright-core')
+  const image = path.join(temp, 'private.png')
+  await writeFile(image, Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64'))
+  const { run } = driver({publish: async () => ({state:'published',url:'https://x.com/example/status/123'})})
+  const long = 'Example text '.repeat(80)
+  await run(['publish','--key','photo','--via','browser','--to','x=@example','--text',long,'--image',image])
+  const argv = ['receipt','--key','photo','--html']
+  const result = spawnSync(process.execPath, ['skills/meta-browser-post/scripts/social-post.mjs', ...argv], {encoding:'utf8'})
+  assert.equal(result.status, 0, result.stderr)
+  assert.doesNotMatch(result.stdout, /private.png/)
+  const browser = await chromium.launch()
+  t.after(() => browser.close())
+  const page = await browser.newPage()
+  const requests = []
+  page.on('request', req => requests.push(req.url()))
+  await page.setContent(result.stdout)
+  assert.equal(await page.locator('img').evaluate(img => img.naturalWidth), 1)
+  assert.equal(await page.locator('a').getAttribute('href'), 'https://x.com/example/status/123')
+  for (const width of [320,390,834,1440]) {
+    await page.setViewportSize({width,height:900})
+    const toggle = page.getByRole('checkbox')
+    await toggle.uncheck()
+    const height = () => page.locator('p').evaluate(p => p.offsetHeight)
+    const before = await height()
+    await toggle.check()
+    assert.ok(await height() > before)
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
+  }
+  assert.deepEqual(requests, [])
+  await writeFile(image, Buffer.from('89504e470d0a1a0a00', 'hex'))
+  assert.doesNotMatch(await run(argv), /data:image/)
+})

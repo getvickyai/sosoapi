@@ -268,10 +268,19 @@ async function publishReady(batch, adapter, save) {
   }
 }
 
+const batchId = (key) => idFor('social-post batch', key)
+
+// Never reconcile, load a provider, or re-submit when displaying a saved snapshot.
+export async function savedBatch(key) {
+  const batch = await readRecord(await directory(), batchId(key))
+  if (!batch || batch.key !== key) throw new InputError('Unknown receipt key.')
+  return batch
+}
+
 export async function runBatch({ command, key, via, input, targets, observation }, adapterFor) {
   checkRoute(via)
   const dir = await directory()
-  const id = idFor('social-post batch', key)
+  const id = batchId(key)
   return exclusive(dir, id, async () => {
     let batch = await readRecord(dir, id)
     if (batch) {

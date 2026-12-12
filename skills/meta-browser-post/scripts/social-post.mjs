@@ -9,6 +9,7 @@ const help = [
   'social-post preview|publish --key KEY [--via browser|api] --to PLATFORM=ACCOUNT [--to ...] --text CAPTION [--image FILE | --video FILE] [--workspace NAME_OR_ID] [--title TITLE --privacy private|unlisted|public --audience kids|not-kids]',
   'social-post publish|status --key KEY',
   'social-post status --key KEY --to PLATFORM=ACCOUNT --url OBSERVED_BROWSER_PERMALINK',
+  'social-post receipt --key KEY [--key OTHER_KEY ...] [--html]',
   'social-post route [--via browser|api]',
   'social-post browser PLATFORM',
   'Platforms: Facebook Page, Instagram, Threads, X, YouTube. Browser uses native sites; API uses a connected workspace. Preview checks all destinations. Publish submits approved content once per destination.',
@@ -98,7 +99,8 @@ export async function runSocialPost(argv, adapterFor = defaultAdapter) {
     options: {
       help: { type: 'boolean', short: 'h' },
       via: { type: 'string' },
-      key: { type: 'string' },
+      key: { type: 'string', multiple: true },
+      html: { type: 'boolean' },
       to: { type: 'string', multiple: true },
       text: { type: 'string' },
       image: { type: 'string' },
@@ -113,6 +115,14 @@ export async function runSocialPost(argv, adapterFor = defaultAdapter) {
   if (values.help || !argv.length || (argv.length === 1 && argv[0] === 'help'))
     return { usage: help }
   const [command, platform] = positionals
+  if (command === 'receipt') {
+    if (positionals.length !== 1 || !values.key?.length || values.key.some(k => !k.trim()) ||
+        tokens.some(t => t.kind === 'option' && !['key', 'html'].includes(t.name)))
+      throw new InputError('Use receipt --key KEY [--key OTHER_KEY ...] [--html].')
+    const { makeReceipt } = await import('./receipt.mjs')
+    return makeReceipt([...new Set(values.key)], values.html)
+  }
+  if (values.key) values.key = values.key[0]
   const seen = new Set()
   for (const token of tokens.filter((t) => t.kind === 'option')) {
     if (token.name !== 'to' && seen.has(token.name))
@@ -183,7 +193,7 @@ export async function runSocialPost(argv, adapterFor = defaultAdapter) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
     const result = await runSocialPost(process.argv.slice(2))
-    console.log(JSON.stringify(result))
+    console.log(typeof result === 'string' ? result : JSON.stringify(result))
     if (result.state && !['ready', 'published', 'browser_closed'].includes(result.state))
       process.exitCode = 3
   } catch (error) {
