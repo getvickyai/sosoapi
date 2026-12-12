@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#f6f7ef" />
+    <title>My socials · SosoAPI</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div>
+        <strong><i aria-hidden="true">S</i> SosoAPI</strong><span id="scope"></span
+        ><button id="language"></button
+        ><select id="theme" aria-label="Theme">
+          <option value="auto">Auto</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </div>
+    </header>
+    <main>
+      <section id="directory">
+        <div class="title">
+          <div>
+            <h1>My socials</h1>
+            <p id="summary"></p>
+          </div>
+          <button id="reload"></button>
+        </div>
+        <nav id="brands" aria-label="Brands"></nav>
+        <div id="tools"><input id="search" type="search" /><select id="group"></select></div>
+        <div id="filters"></div>
+      </section>
+      <div id="layout">
+        <section id="results" aria-label="Accounts"></section>
+        <aside id="detail" hidden></aside>
+      </div>
+    </main>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

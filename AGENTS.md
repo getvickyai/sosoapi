@@ -1,5 +1,7 @@
 # Publish social posts with your agent
 
+For a social account audit, brand setup, local sign-in handoff or saved account preferences, follow [My Socials](skills/sosoapi-setup/SKILL.md). For brand-specific writing, recall only that local brand before drafting. Setup and draft requests do not authorize publishing.
+
 Use the installed [publishing skill](skills/meta-browser-post/SKILL.md) for a browser or SosoAPI request. A single command can preview or publish to all named destinations. Use the route the user chose; the command recalls their default or asks for a first choice. The browser route uses native sign-in. The official CLI route uses the authorized SosoAPI workspace. A writing-only request stays in chat.
 
 The sections below also document the standalone official CLI for a Threads text post. Use that path when the user chose SosoAPI and wants to work directly from this repository. Run commands for the user and hand over for sign-in, provider consent or an unresolved choice.

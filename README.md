@@ -8,8 +8,29 @@ From your project with Node.js 22.20 or newer, run the command for your agent. I
 
 | Agent | Project install |
 | --- | --- |
-| Codex | `npx --yes skills add vicky-ai-tech/sosoapi --skill meta-browser-post -a codex -y` |
-| Claude Code | `npx --yes skills add vicky-ai-tech/sosoapi --skill meta-browser-post -a claude-code -y` |
+| Codex | `npx --yes skills add getvickyai/sosoapi --skill meta-browser-post -a codex -y` |
+| Claude Code | `npx --yes skills add getvickyai/sosoapi --skill meta-browser-post -a claude-code -y` |
+
+## Organize accounts with My Socials
+
+If you manage several brands, install the [setup skill](skills/sosoapi-setup/SKILL.md) on its own or alongside the publishing skill. It uses Node.js 22.20 or newer. Run one command in your project and restart your agent.
+
+| Agent | Project install |
+| --- | --- |
+| Codex | `npx --yes skills add getvickyai/sosoapi --skill sosoapi-setup -a codex -y` |
+| Claude Code | `npx --yes skills add getvickyai/sosoapi --skill sosoapi-setup -a claude-code -y` |
+
+> Open the My Socials demo. Show me how to separate my personal accounts from my studio.
+
+> Audit X and Threads in my Chrome profiles. Group the accounts by brand, show me what needs attention and let me sign in myself. Don't publish anything.
+
+> Draft a short progress update from this clip for Field Notes on X and Threads. Use each account's writing preferences.
+
+The agent records visible identities using its available browser tools, or imports the account list from an authorized SosoAPI workspace. On the local page, choose a brand, edit each account's audience, language, voice and task preferences, or pause it without disconnecting. A Chrome shortcut opens the platform in that profile. You still choose the account and handle sign-in. The demo uses fictional accounts and never launches Chrome.
+
+The directory stays under `~/.local/state/sosoapi-setup` on this computer. Agents running as the same OS user can reuse it across projects. Use a separate OS user where local access needs to be isolated. Workspace directories are separate. Preferences guide agents and grant no platform access. The skill does not sync data to a hosted dashboard. Stop the local server after review and keep its private link out of tickets and logs.
+
+From a checkout, try `node skills/sosoapi-setup/scripts/my-socials.mjs serve --demo` and open the printed URL.
 
 ## Choose how to post
 
@@ -40,7 +61,7 @@ To use Codex with the hosted MCP, follow the [connection guide](https://sosoapi.
 
 ## Publish an approved post
 
-Use a coding agent with terminal access and Node.js 20 or newer. Open this repo in the agent, or ask it to read the [publishing instructions](https://github.com/vicky-ai-tech/sosoapi/blob/main/AGENTS.md). Give it a prompt like this, replacing the handle and text:
+Use a coding agent with terminal access and Node.js 20 or newer. Open this repo in the agent, or ask it to read the [publishing instructions](https://github.com/getvickyai/sosoapi/blob/main/AGENTS.md). Give it a prompt like this, replacing the handle and text:
 
 ```text
 Publish this exact text now to @myhandle on Threads using SosoAPI:
@@ -92,4 +113,4 @@ The CLI used **87.8% fewer uncached input tokens** in this pair. Total tokens in
 
 **Chrome's 156.72 seconds include 69.45 seconds waiting in the browser-control relay queue.** The timings describe this benchmark setup. See the [benchmark protocol](docs/benchmark.md) for the measurement method.
 
-If the quickstart helps you, star this repo. Report a reproducible issue through [GitHub Issues](https://github.com/vicky-ai-tech/sosoapi/issues) with the CLI version and a redacted error message.
+If the quickstart helps you, star this repo. Report a reproducible issue through [GitHub Issues](https://github.com/getvickyai/sosoapi/issues) with the CLI version and a redacted error message.
