@@ -22,6 +22,10 @@ When the user asks for a draft, rewrite, or preview, use the supplied notes as s
 4. Only if discovery confirms that the intended account is missing from the authorized workspace, launch `npx -y sosoapi@0.5.25 connect threads`. If your agent can navigate the browser, open the intended workspace and take the person directly to Meta. Ask them to approve the exact Threads account and complete SosoAPI's account review when they return. The command opens a page and exits before consent finishes. After account review succeeds, recheck the same workspace and account once. A CLI access problem at that point needs a CLI grant, not another Meta connection. If discovery reports `publishing_not_verified`, report the capability or connection gap and let the person choose how to resolve it.
 5. If there are several possible destinations, confirm the workspace and handle in one question. If the text or immediate timing also needs a decision, include that in the same question.
 
+## Check saved destinations
+
+For every saved brand, use the [final copy check](skills/sosoapi-setup/SKILL.md#check-the-final-copy) before publishing or editing, including browser, direct CLI and MCP routes. Match the destination’s language and audience independently of the conversation. Check public titles, captions, links and media in the actual composer. Stop on a mismatch. Verify the resulting live post before reporting success.
+
 ## Submit once and follow the result
 
 An instruction to publish exact text now to a resolved, intended destination is approval for that post. If you wrote the text and the user has not approved it, show the exact text, Threads handle and timing together for one confirmation. Keep all other work in the same conversation.

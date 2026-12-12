@@ -25,6 +25,7 @@ skills/meta-browser-post/scripts/extra-browser.mjs
 skills/meta-browser-post/scripts/intent.mjs
 skills/meta-browser-post/scripts/meta-post.mjs
 skills/meta-browser-post/scripts/native.mjs
+skills/meta-browser-post/scripts/preferences.mjs
 skills/meta-browser-post/scripts/receipt.mjs
 skills/meta-browser-post/scripts/skill-runtime.mjs
 skills/meta-browser-post/scripts/social-post.mjs
@@ -36,6 +37,7 @@ skills/sosoapi-setup/scripts/chrome.mjs
 skills/sosoapi-setup/scripts/directory.mjs
 skills/sosoapi-setup/scripts/my-socials.mjs
 skills/sosoapi-setup/scripts/server.mjs
+skills/sosoapi-setup/scripts/writing.mjs
 tests/api-post.test.mjs
 tests/extra-browser.test.mjs
 tests/my-socials-page.test.mjs

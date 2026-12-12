@@ -1,3 +1,4 @@
+import { checkWriting } from './preferences.mjs'
 import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
 import { lstat, mkdir, stat } from 'node:fs/promises'
@@ -198,8 +199,11 @@ async function preflight(batch, adapter) {
   for (const item of batch.items) {
     if (!item.attempted) {
       try {
-        const ready = await adapter.preview(item.target, requestFor(batch, item.target))
+        const request = requestFor(batch, item.target)
+        if (batch.via === 'browser') await checkWriting(item.target, request)
+        const ready = await adapter.preview(item.target, request)
         if (ready.state === 'ready') {
+          if (batch.via === 'api') await checkWriting(item.target, request, ready)
           const prior = item.ready
           if (
             (prior?.accountId && prior.accountId !== ready.accountId) ||

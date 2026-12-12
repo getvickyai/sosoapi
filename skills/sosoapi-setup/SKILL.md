@@ -11,6 +11,18 @@ Use Node.js 22.20 or newer. Run `node SKILL_DIR/scripts/my-socials.mjs` with the
 - For setup, first run `list --all`. The default is the local user's private directory. When the user chose a SosoAPI workspace, use its exact authorized ID as `--workspace ID` on **every** directory command, including serve. Never merge directories or search another workspace to resolve a miss. Multiple agents with access to the same local OS user and directory can see the same preferences. This is local storage, with no cloud sync or per-agent access control.
 - For a tour, run `serve --demo` and open the printed loopback URL. This is disposable, with Chrome actions disabled.
 
+## Check the final copy
+
+Use the exact destination’s language and audience, even if the conversation, source material or browser uses another language. For named brands, resolve missing or conflicting settings before writing. Keep accounts and workspace directories separate. For a launch, read the published project description and inspect the demo. Open with a concrete result, show one memorable detail and give readers a working next step. Adapt each version to its audience.
+
+Before handing off a saved brand post, edit or reply, run `preflight --brand "Field Notes"` with the actual brand and final JSON on stdin. For a workspace include `--workspace ID` and pass the connected account ID in `account`. Example input for a browser destination follows.
+
+```json
+{"platform":"threads","account":"@fieldnotes","text":"I built a slider to see how the pieces fit."}
+```
+
+Include public `title` and `alt` when present. Stop on failure. Compare the returned account, language and audience to the request. The check catches CJK script in English copy. It cannot establish natural language, regional voice or the content of media. Review those explicitly, including the actual composer. A passing check grants no authority to publish.
+
 ## Audit only the requested sources
 
 1. For authorized Chrome discovery, run `profiles`. It lists standard Chrome profile directories on this machine. Match each directory to the visible profile using the browser's own UI (the final directory of Profile Path in chrome://version if available). Never store the full path. If you cannot verify the mapping, report the gap. Do not assume the first or current profile. Use the user's available browser-control tool with that profile. When needed for an explicitly requested audit, run e.g. `visit --profile "Profile 2" --platform x` to open that site in the matching directory, then verify the profile in the UI. A successful launch is not evidence of access. The skill does not extract sessions, inspect history, or automate sign-in.

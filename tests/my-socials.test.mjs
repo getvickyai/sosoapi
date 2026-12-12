@@ -181,3 +181,44 @@ test('loopback isolates page requests and resolves native actions from stored ro
   assert.equal((await request('open', { ...row, revision: 2 })).status, 400)
   assert.equal(opened.length, 1)
 })
+
+test('preflight requires one active destination, checks all copy and never stores it', (t) => {
+  const home = temp(t)
+  const run = (args, data) =>
+    spawnSync(process.execPath, ['skills/sosoapi-setup/scripts/my-socials.mjs', ...args], {
+      env: { ...process.env, HOME: home, USERPROFILE: home },
+      input: JSON.stringify(data),
+      encoding: 'utf8',
+    })
+  const check = (overrides, brand = first.brand) =>
+    run(['preflight', '--brand', brand], {
+      platform: first.platform,
+      account: 'Example',
+      text: 'I made this. 👇',
+      ...overrides,
+    })
+  assert.match(check().stderr, /exact saved destination/)
+  assert.equal(run(['observe'], [first]).status, 0)
+  assert.match(check().stderr, /language and audience/)
+  const [row] = JSON.parse(run(['list']).stdout)
+  assert.equal(
+    run(['update'], { ...row, changes: { language: 'en-US', audience: 'US builders' } }).status,
+    0,
+  )
+  const before = run(['list']).stdout
+  const ok = check()
+  assert.equal(ok.status, 0)
+  assert.equal(JSON.parse(ok.stdout).audience, 'US builders')
+  assert.doesNotMatch(ok.stdout, /I made this/)
+  for (const field of ['text', 'alt', 'title'])
+    assert.match(check({ [field]: '更新' }).stderr, /English/)
+  assert.match(check({}, 'Wrong').stderr, /brand/)
+  assert.match(check({ account: '@other' }).stderr, /exact saved destination/)
+  assert.equal(run(['list']).stdout, before)
+  assert.equal(run(['update'], { ...row, revision: 2, changes: { language: '中文' } }).status, 0)
+  assert.equal(check({ text: '更新' }).status, 0)
+  assert.equal(run(['update'], { ...row, revision: 3, changes: { archived: true } }).status, 0)
+  assert.match(check().stderr, /paused/)
+  assert.equal(run(['observe'], [{ ...first, profile: 'Profile 2' }]).status, 0)
+  assert.match(check().stderr, /exact saved destination/)
+})

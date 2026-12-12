@@ -42,10 +42,11 @@ function only(data, allowed) {
 }
 const hash = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex')
 export const profilePattern = /^(Default|Profile [1-9]\d{0,5})$/
-function databasePath(workspace) {
+function databasePath(workspace, readOnly) {
   const dir = join(homedir(), '.local', 'state', 'sosoapi-setup')
-  mkdirSync(dir, { recursive: true, mode: 0o700 })
-  const stat = lstatSync(dir)
+  if (!readOnly) mkdirSync(dir, { recursive: true, mode: 0o700 })
+  const stat = lstatSync(dir, { throwIfNoEntry: false })
+  if (readOnly && !stat) return null
   check(
     stat.isDirectory() && (!process.getuid || stat.uid === process.getuid()),
     'Unsafe directory.',
@@ -53,11 +54,12 @@ function databasePath(workspace) {
   for (let p = realpathSync(dir); p !== dirname(p); p = dirname(p)) {
     check(!lstatSync(join(p, '.git'), { throwIfNoEntry: false }), 'Store My Socials outside Git.')
   }
-  chmodSync(dir, 0o700)
+  if (readOnly) check((stat.mode & 0o077) === 0, 'Directory must be private.')
+  else chmodSync(dir, 0o700)
   const file = join(dir, hash(workspace) + '.sqlite')
   const existing = lstatSync(file, { throwIfNoEntry: false })
   check(!existing || (existing.isFile() && existing.nlink === 1), 'Unsafe database file.')
-  return file
+  return readOnly && !existing ? null : file
 }
 
 const defaults = {
@@ -114,16 +116,19 @@ function observation(input, workspace, api) {
   }
 }
 
-export function directory({ workspace = null, demo = false } = {}) {
+export function directory({ workspace = null, demo = false, readOnly = false } = {}) {
   if (workspace !== null)
     check(
       field(workspace) === workspace && /^[\w-]+$/.test(workspace),
       'Use the exact workspace ID.',
     )
-  const db = new DatabaseSync(demo ? ':memory:' : databasePath(workspace))
-  db.exec(
-    'PRAGMA busy_timeout=2500; CREATE TABLE IF NOT EXISTS accounts (id TEXT PRIMARY KEY, data TEXT NOT NULL)',
-  )
+  const file = demo ? ':memory:' : databasePath(workspace, readOnly)
+  if (file === null) return { list: () => [], close: () => {} }
+  const db = new DatabaseSync(file, { readOnly })
+  if (!readOnly)
+    db.exec(
+      'PRAGMA busy_timeout=2500; CREATE TABLE IF NOT EXISTS accounts (id TEXT PRIMARY KEY, data TEXT NOT NULL)',
+    )
   const lookup = db.prepare('SELECT data FROM accounts WHERE id = ?')
   const write = db.prepare('INSERT OR REPLACE INTO accounts VALUES (?,?)')
   function get(id) {

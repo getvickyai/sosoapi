@@ -1,18 +1,28 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { createRequire } from 'node:module'
 import os from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, test } from 'node:test'
 import { runSocialPost } from '../skills/meta-browser-post/scripts/social-post.mjs'
 
-let temp, original
+// Resolve the installed browser cache before isolating the test directory.
+const { chromium } = createRequire(
+  new URL('../skills/meta-browser-post/package.json', import.meta.url),
+)('playwright-core')
+
+let temp, original, originalHome
 beforeEach(async () => {
   temp = await mkdtemp(path.join(os.tmpdir(), 'batch-test-'))
+  originalHome = process.env.HOME
+  process.env.HOME = temp
   original = process.env.META_POST_STATE_HOME
   process.env.META_POST_STATE_HOME = temp
 })
 afterEach(async () => {
+  if (originalHome === undefined) delete process.env.HOME
+  else process.env.HOME = originalHome
   if (original === undefined) delete process.env.META_POST_STATE_HOME
   else process.env.META_POST_STATE_HOME = original
   await rm(temp, { recursive: true, force: true })
@@ -363,8 +373,6 @@ test('one read-only receipt combines distinct captions and never retries or expo
 })
 
 test('CLI receipt displays real saved data offline, expands all and excludes changed attachments', async t => {
-  const { createRequire } = await import('node:module')
-  const { chromium } = createRequire(new URL('../skills/meta-browser-post/package.json', import.meta.url))('playwright-core')
   const image = path.join(temp, 'private.png')
   await writeFile(image, Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64'))
   const { run } = driver({publish: async () => ({state:'published',url:'https://x.com/example/status/123'})})
@@ -395,4 +403,70 @@ test('CLI receipt displays real saved data offline, expands all and excludes cha
   assert.deepEqual(requests, [])
   await writeFile(image, Buffer.from('89504e470d0a1a0a00', 'hex'))
   assert.doesNotMatch(await run(argv), /data:image/)
+})
+
+async function savedPreferences(workspace) {
+  const { directory } = await import('../skills/sosoapi-setup/scripts/directory.mjs')
+  const db = directory({ workspace })
+  const row = { platform: 'threads', account: '@Example', brand: 'Field Notes' }
+  if (workspace) db.sync([{ platform: row.platform, handle: row.account, id: 'provider-id' }])
+  else db.observe([{ ...row, profile: 'Default', status: 'verified' }])
+  const [saved] = db.list()
+  db.update({ ...saved, changes: { language: 'English (US)', audience: 'US builders' } })
+  db.close()
+}
+
+test('one English account blocks mixed copy across the browser batch before any send', async () => {
+  await savedPreferences()
+  const { calls, run } = driver()
+  const result = await run([
+    'publish',
+    '--via',
+    'browser',
+    '--key',
+    'wrong',
+    '--text',
+    'New build 🚀\n今次更新',
+    '--to',
+    'threads=example',
+    '--to',
+    'x=@example',
+  ])
+  assert.match(result.results.find((r) => r.platform === 'threads').next, /English/)
+  assert.ok(!calls.some(([op]) => op === 'publish'))
+  assert.equal((await run(args('publish', 'right', '--via', 'browser'))).state, 'published')
+})
+
+test('publish by key rechecks preferences after preview and leaves status available', async () => {
+  const { run, calls } = driver()
+  const argv = [
+    'preview',
+    '--via',
+    'browser',
+    '--key',
+    'old',
+    '--text',
+    '測試',
+    '--to',
+    'threads=@example',
+  ]
+  assert.equal((await run(argv)).state, 'ready')
+  await savedPreferences()
+  assert.match((await run(['publish', '--key', 'old'])).results[0].next, /English/)
+  assert.ok(!calls.some(([op]) => op === 'publish'))
+  assert.match((await run(['status', '--key', 'old'])).results[0].next, /English/)
+})
+
+test('API checks resolved IDs only in the chosen workspace even when addressed by alias', async () => {
+  await savedPreferences('studio')
+  let workspaceId = 'studio'
+  const { run, calls } = driver({
+    preview: async () => ({ state: 'ready', workspaceId, accountId: 'provider-id' }),
+  })
+  const post = (key) =>
+    run(['publish', '--via', 'api', '--key', key, '--text', '新功能', '--to', 'threads=@alias'])
+  assert.match((await post('blocked')).results[0].next, /English/)
+  assert.ok(!calls.some(([op]) => op === 'publish'))
+  workspaceId = 'another'
+  assert.equal((await post('unrelated')).state, 'published')
 })

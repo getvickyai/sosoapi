@@ -5,7 +5,11 @@ description: Preview or publish one post to one or several social accounts, usin
 
 Use the bundled command `node SKILL_DIR/scripts/social-post.mjs`, where SKILL_DIR is this installed skill. For writing alone, return the draft in chat.
 
-When the user refers to a saved brand or My Socials, use the installed sosoapi-setup skill to recall that exact local directory first. Respect paused accounts and disabled tasks. Resolve ambiguous routes before proceeding. Never treat a stored observation as current authorization. If the directory is unavailable, ask for the exact destination. Keep distinct captions in separate approved requests.
+For a saved brand or account, recall the exact destination through sosoapi-setup before writing. Use its language, audience and voice independently of the chat language. Run the setup skill’s final copy preflight for each saved brand destination, including edits, replies and direct browser or CLI handoffs. Check media, links and the final composer against the approved version.
+
+The bundled publisher checks matching saved browser identities and resolved workspace account IDs on preview and publish. When My Socials data exists, install both skills side by side with Node 22.20 or newer. Unlisted destinations have no saved writing policy. The check catches CJK script in English copy and cannot determine tone or market fit. Status and receipt stay available to reconcile prior submissions.
+
+Respect paused accounts and disabled tasks. Resolve ambiguous routes before proceeding. Never treat a stored observation as current authorization. If the directory is unavailable, ask for the exact destination. Keep distinct captions in separate approved requests.
 
 1. Keep the user's exact text, media and named destinations. Browser uses the signed-in native site and needs no SosoAPI account. API uses a registered SosoAPI workspace and connected accounts. Pass the requested route with `--via browser` or `--via api`. If neither is specified, use the saved choice. If the command reports `needs_route`, ask once. Use `route --via ROUTE` to change the saved choice.
 2. Give one new post one unique key. Repeat `--to platform=account` for each intended account. Use `--text`, optionally `--image FILE` or `--video FILE`, and `--workspace NAME_OR_ID` if needed on the API route. For YouTube supply the video and approved title, visibility and audience (`--audience kids` or `--audience not-kids`). For an Instagram browser post supply one photo. Pass literal arguments, preserving punctuation and line breaks.

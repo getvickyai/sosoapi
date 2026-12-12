@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { preflight } from './writing.mjs'
 import { parseArgs } from 'node:util'
 import { check, connectedAccounts, directory, Invalid } from './directory.mjs'
 import { openProfile, profiles } from './chrome.mjs'
@@ -11,6 +12,7 @@ const help = `My Socials • Node 22.20+
   observe                       Add browser observations (JSON array on stdin)
   sync --workspace ID           Read the authorized SosoAPI workspace
   list [--all] [--brand BRAND]  Recall preferences (--all includes paused)
+  preflight --brand BRAND       Check {platform,account,text,title?,alt?} from stdin (workspace uses account ID)
   update                        Save {id,revision,changes} from stdin
   open --id ID                  Request a native window in that Chrome profile
   serve [--demo]                Open the printed private URL on this device
@@ -48,6 +50,7 @@ async function main() {
     observe: ['workspace'],
     sync: ['workspace'],
     list: ['workspace', 'brand', 'all'],
+    preflight: ['workspace', 'brand'],
     update: ['workspace'],
     open: ['workspace', 'id'],
     serve: ['workspace', 'demo'],
@@ -65,7 +68,11 @@ async function main() {
     return print({ requested: true })
   }
   check(!(values.demo && values.workspace), 'Run the demo separately.')
-  const store = directory(values)
+  if (action === 'preflight') {
+    check(values.brand?.trim(), 'Provide the exact saved brand.')
+    return print(preflight(await input(), values))
+  }
+  const store = directory({ ...values, readOnly: action === 'list' })
   switch (action) {
     case 'observe':
       return print({ observed: store.observe(await input()) })

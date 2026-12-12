@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { checkWriting } from './preferences.mjs'
 import { parseArgs } from 'node:util'
 import { pathToFileURL } from 'node:url'
 import {
@@ -93,6 +94,7 @@ export async function run(argv) {
       return await exclusive(dir, i.id, async () => {
         const current = await loadIntent(dir, i.id)
         if (terminal(current)) return receipt(current)
+        await checkWriting(current.input, current.input)
         current.state = 'preview'
         delete current.tab
         await saveIntent(dir, current)
@@ -157,6 +159,7 @@ export async function run(argv) {
   return exclusive(dir, original.id, async () => {
     const i = await loadIntent(dir, original.id)
     if (terminal(i)) return receipt(i)
+    await checkWriting(i.input, i.input)
     if (i.state !== 'ready' || !i.tab)
       throw new NeedsInput('needs_preview', 'Run preview and verify the native account first.')
     try {
