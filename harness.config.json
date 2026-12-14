@@ -1,0 +1,50 @@
+{
+  "budgets": {
+    "checkFastSec": 1,
+    "typecheckSec": 3,
+    "unitTestsSec": 8,
+    "e2eTotalSec": 60
+  },
+  "privacy": {
+    "enabled": true
+  },
+  "commands": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "affectedRoutes": [
+    {
+      "pattern": "**/*.md",
+      "checks": [
+        "lint"
+      ]
+    },
+    {
+      "pattern": "**/*test*",
+      "checks": [
+        "lint",
+        "test"
+      ],
+      "shards": [
+        "unit"
+      ]
+    }
+  ],
+  "shards": {
+    "unit": [
+      "node --test tests/public-files.test.mjs"
+    ],
+    "integration": [
+      "node --test tests/api-post.test.mjs"
+    ]
+  },
+  "sizeRatchetOverrides": {
+    "skills/meta-browser-post/scripts/extra-browser.mjs": 743,
+    "skills/meta-browser-post/scripts/native.mjs": 688
+  },
+  "sourceRoots": [
+    "scripts",
+    "skills",
+    "tests",
+    "tools"
+  ]
+}
