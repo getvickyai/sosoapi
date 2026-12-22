@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="robots" content="noindex,nofollow,noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#f6f7ef" />
+    <title>Story Timeline · SosoAPI</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23153e31'/%3E%3Ctext x='16' y='22' font-family='Manrope,system-ui,sans-serif' font-size='17' font-weight='800' fill='%23f6f7ef' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/platforms.css" />
+    <link rel="stylesheet" href="/timeline.css" />
+  </head>
+  <body>
+    <header class="top-header">
+      <div class="top-left">
+        <strong class="top-brand"><i aria-hidden="true">S</i> SosoAPI</strong>
+        <span class="top-title" id="topTitle">Story Timeline</span>
+        <span class="top-progress" id="topProgress">0 / 0 Approved</span>
+      </div>
+
+      <div class="top-tabs" role="group" aria-label="Timeline filter" id="topScopeTabs">
+        <button type="button" class="top-tab" data-scope="upcoming" aria-pressed="true">Up Next</button>
+        <button type="button" class="top-tab" data-scope="videos" aria-pressed="false">Videos</button>
+        <button type="button" class="top-tab" data-scope="live" aria-pressed="false">Live</button>
+        <button type="button" class="top-tab" data-scope="all" aria-pressed="false">All</button>
+      </div>
+
+      <div class="top-right">
+        <button type="button" class="cta-export" id="btnCopyApprovalSummary">Copy Approved (0)</button>
+        <button type="button" class="pill-btn" id="topThemeBtn" aria-label="Toggle light or dark theme">Dark</button>
+      </div>
+    </header>
+
+    <nav class="mini-timeline" id="miniTimeline" aria-label="Multi-day timeline scrubber"></nav>
+
+    <main class="tl-workspace" id="timelineWorkspace">
+      <section class="tl-rail" id="tlRail" aria-label="Chronological story drops"></section>
+      <section class="tl-stage" id="tlStage" aria-label="Multi-platform live preview stage"></section>
+    </main>
+
+    <dialog id="lightbox" aria-label="Full image preview">
+      <div class="lb-head">
+        <span id="lbCaption"></span>
+        <button type="button" class="lb-close" id="lbClose" aria-label="Close preview">✕</button>
+      </div>
+      <img id="lbImg" alt="" />
+    </dialog>
+
+    <div role="status" aria-live="polite" class="toast" id="toast" hidden></div>
+    <script src="/renderers.js"></script>
+    <script src="/views.js"></script>
+    <script src="/studio.js"></script>
+  </body>
+</html>

@@ -32,6 +32,24 @@ The directory stays under `~/.local/state/sosoapi-setup` on this computer. Agent
 
 From a checkout, try `node skills/sosoapi-setup/scripts/my-socials.mjs serve --demo` and open the printed URL.
 
+## Review multi-platform waves with Story Timeline
+
+Install the [Story Timeline skill](skills/sosoapi-timeline/SKILL.md) to review chronological, multi-timezone campaign waves side-by-side before publishing. Every Story Drop renders authentic X, Threads, and LinkedIn previews on one screen with dual-timezone `NOW` markers, cooldown spacing pills, `Feed`/`390px`/`Fold` toggles, 1-click wave approval export, and `HTTP 206` byte-range streaming for local MP4 videos.
+
+| Agent | Project install |
+| --- | --- |
+| Codex | `npx --yes skills add getvickyai/sosoapi --skill sosoapi-timeline -a codex -y` |
+| Claude Code | `npx --yes skills add getvickyai/sosoapi --skill sosoapi-timeline -a claude-code -y` |
+
+From a checkout, run the built-in multi-timezone demo or point the local server (`127.0.0.1` only) at your own campaign JSON and media folder:
+
+```sh
+node skills/sosoapi-timeline/scripts/timeline.mjs serve --demo
+node skills/sosoapi-timeline/scripts/timeline.mjs serve --plan ./path/to/timeline.json --media-root ./path/to/media
+```
+
+Story Timeline is read-only and never schedules or publishes posts on its own.
+
 ## Choose how to post
 
 **1. Use my browser.** Start with your native social account in Google Chrome. You can use this route without signing up for SosoAPI. On first use the skill installs its pinned browser driver automatically. Your agent can open a dedicated Chrome profile for native sign-in and 2FA. You can also use a local Chrome debugging session you control.

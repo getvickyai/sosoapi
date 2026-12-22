@@ -12,6 +12,7 @@ docs/changes/2026-11-18-native-meta-browser-skill.md
 docs/changes/2026-11-18-threads-draft-first.md
 docs/changes/2026-11-18-try-threads-agent-demo.md
 docs/changes/2026-12-13-my-socials.md
+docs/changes/2026-12-23-story-timeline.md
 examples/threads-draft.html
 examples/threads-target.mjs
 examples/threads-target.test.mjs
@@ -40,6 +41,17 @@ skills/sosoapi-setup/scripts/directory.mjs
 skills/sosoapi-setup/scripts/my-socials.mjs
 skills/sosoapi-setup/scripts/server.mjs
 skills/sosoapi-setup/scripts/writing.mjs
+skills/sosoapi-timeline/SKILL.md
+skills/sosoapi-timeline/page/index.html
+skills/sosoapi-timeline/page/platforms.css
+skills/sosoapi-timeline/page/renderers.js
+skills/sosoapi-timeline/page/studio.js
+skills/sosoapi-timeline/page/timeline.css
+skills/sosoapi-timeline/page/views.js
+skills/sosoapi-timeline/scripts/demo-plan.mjs
+skills/sosoapi-timeline/scripts/schema.mjs
+skills/sosoapi-timeline/scripts/server.mjs
+skills/sosoapi-timeline/scripts/timeline.mjs
 tests/api-post.test.mjs
 tests/extra-browser.test.mjs
 tests/my-socials-page.test.mjs
@@ -47,5 +59,6 @@ tests/my-socials.test.mjs
 tests/native-browser.test.mjs
 tests/public-files.test.mjs
 tests/social-post.test.mjs
+tests/story-timeline.test.mjs
 tools/worktree-new.mts
 tsconfig.json
