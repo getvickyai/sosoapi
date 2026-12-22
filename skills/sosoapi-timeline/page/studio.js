@@ -1,6 +1,13 @@
 (() => {
   const { esc } = window.TimelineRenderers
-  const { isApprovable, buildMiniTimelineHtml, buildRailHtml, buildStageModel } = window.TimelineViews
+  const {
+    isApprovable,
+    formatDualClock,
+    formatCountdown,
+    buildMiniTimelineHtml,
+    buildRailHtml,
+    buildStageModel,
+  } = window.TimelineViews
 
   const $ = (id) => document.getElementById(id)
   const token = location.hash.slice(1) || sessionStorage.getItem('sosoapi_timeline_access') || ''
@@ -36,7 +43,7 @@
     state.theme = next === 'dark' ? 'dark' : 'light'
     document.documentElement.dataset.theme = state.theme
     const meta = document.querySelector('meta[name="theme-color"]')
-    if (meta) meta.content = state.theme === 'dark' ? '#10241d' : '#f6f7ef'
+    if (meta) meta.content = state.theme === 'dark' ? '#090c0b' : '#f6f7ef'
     const btn = $('topThemeBtn')
     if (btn) btn.textContent = state.theme === 'dark' ? 'Light' : 'Dark'
     localStorage.setItem(THEME_KEY, state.theme)
@@ -339,6 +346,30 @@
     if (node) node.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
   }
 
+  function tickLiveTimers(nowMs = Date.now()) {
+    if (!state.plan) return
+    const clocks = formatDualClock(state.plan, nowMs)
+    const miniEl = document.querySelector('[data-live-now="mini"]')
+    if (miniEl) {
+      const nowText = clocks.map((c) => `${c.flag ? c.flag + ' ' : ''}${c.text} ${c.label}`).join(' · ')
+      miniEl.textContent = `NOW · ${nowText}`
+    }
+    const pEl = document.querySelector('[data-live-now="rail-primary"]')
+    if (pEl && clocks[0]) {
+      pEl.textContent = `NOW · ${`${clocks[0].flag} ${clocks[0].text} ${clocks[0].label}`.trim()}`
+    }
+    const sEl = document.querySelector('[data-live-now="rail-secondary"]')
+    if (sEl && clocks[1]) {
+      sEl.textContent = `${clocks[1].flag} ${clocks[1].text} ${clocks[1].label}`.trim()
+    }
+    document.querySelectorAll('[data-countdown-at]').forEach((el) => {
+      const cd = formatCountdown(el.dataset.countdownAt, el.dataset.countdownStatus, nowMs)
+      if (!cd) return
+      if (el.textContent !== cd.text) el.textContent = cd.text
+      if (el.dataset.cdKind !== cd.kind) el.dataset.cdKind = cd.kind
+    })
+  }
+
   function renderTimeline() {
     updateTopChrome()
     const visible = getScopedSlots()
@@ -410,9 +441,8 @@
       if (state.demo) state.approved = {}
       document.title = `${state.plan.title} · SosoAPI`
       renderTimeline()
-      setInterval(() => {
-        if (state.plan) renderMiniTimeline(ensureValidActive(getScopedSlots()))
-      }, 30000)
+      window.__timelineTick = tickLiveTimers
+      setInterval(() => tickLiveTimers(), 15000)
     } catch (err) {
       $('tlStage').innerHTML = `<div class="st-body"><div class="st-empty">${esc(err.message)}</div></div>`
     }

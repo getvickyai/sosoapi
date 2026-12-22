@@ -40,6 +40,17 @@ function str(value, label, { required = false, max = 8000 } = {}) {
   return value
 }
 
+function safeIsoTimestamp(value, label) {
+  if (!value) return ''
+  check(typeof value === 'string', `Expected ISO-8601 string for ${label}`)
+  check(
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})$/.test(value) &&
+      !Number.isNaN(Date.parse(value)),
+    `Invalid ISO-8601 timestamp in ${label}`,
+  )
+  return value
+}
+
 function safeHttpUrl(value, label) {
   if (!value) return ''
   check(typeof value === 'string', `Expected URL string for ${label}`)
@@ -277,6 +288,7 @@ export function validatePlan(raw, { planDir = null } = {}) {
       navTime: str(d.navTime, `drops[${idx}].navTime`, { required: true, max: 32 }),
       isPast: Boolean(d.isPast),
       isNowWave: Boolean(d.isNowWave),
+      scheduledAt: safeIsoTimestamp(d.scheduledAt, `drops[${idx}].scheduledAt`),
       badge: str(d.badge, `drops[${idx}].badge`, { required: true, max: 120 }),
       whenLabel: str(d.whenLabel, `drops[${idx}].whenLabel`, { required: true, max: 100 }),
       title: str(d.title, `drops[${idx}].title`, { required: true, max: 160 }),
@@ -309,6 +321,7 @@ export function validatePlan(raw, { planDir = null } = {}) {
       dayKey: str(s.dayKey, `slots[${idx}].dayKey`, { required: true, max: 32 }),
       dayTitle: str(s.dayTitle, `slots[${idx}].dayTitle`, { required: true, max: 80 }),
       isToday: Boolean(s.isToday),
+      scheduledAt: safeIsoTimestamp(s.scheduledAt, `slots[${idx}].scheduledAt`),
       timePrimary: str(s.timePrimary || s.timeHkt, `slots[${idx}].timePrimary`, { required: true, max: 64 }),
       localWindow: str(s.localWindow, `slots[${idx}].localWindow`, { required: true, max: 64 }),
       whyShort: str(s.whyShort, `slots[${idx}].whyShort`, { required: true, max: 200 }),

@@ -26,27 +26,27 @@
 }
 
 :root[data-theme='dark'] {
-  /* Authentic Platform Dark Mode Tokens */
+  /* Authentic Platform Dark Mode Tokens (Crisp Separation on Obsidian) */
   --x-bg: #000000;
   --x-surface: #16181c;
-  --x-ink: #e7e9ea;
-  --x-sub: #71767b;
-  --x-edge: #2f3336;
+  --x-ink: #f0f2f4;
+  --x-sub: #8b949e;
+  --x-edge: rgba(255, 255, 255, 0.14);
   --x-line: #333639;
   --x-blue: #1d9bf0;
 
   --th-bg: #101010;
   --th-card: #181818;
   --th-ink: #f3f5f7;
-  --th-sub: #8a8a8a;
-  --th-edge: #2b2b2b;
+  --th-sub: #949ba2;
+  --th-edge: rgba(255, 255, 255, 0.13);
   --th-line: #333638;
 
-  --li-canvas: #000000;
+  --li-canvas: #0b0e0d;
   --li-card: #1b1f23;
   --li-bubble: #293138;
-  --li-ink: rgba(255, 255, 255, 0.92);
-  --li-sub: rgba(255, 255, 255, 0.64);
+  --li-ink: rgba(255, 255, 255, 0.94);
+  --li-sub: rgba(255, 255, 255, 0.68);
   --li-edge: rgba(255, 255, 255, 0.14);
   --li-blue: #70b5f9;
 }
@@ -133,10 +133,10 @@
   background: var(--x-bg);
   color: var(--x-ink);
   border: 1px solid var(--x-edge);
-  border-radius: 16px;
+  border-radius: 15px;
   overflow: hidden;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
 }
 
 .x-post {
@@ -401,10 +401,10 @@
   background: var(--th-bg);
   color: var(--th-ink);
   border: 1px solid var(--th-edge);
-  border-radius: 16px;
+  border-radius: 15px;
   overflow: hidden;
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang HK', 'Segoe UI', Roboto, sans-serif;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
 }
 
 .th-post {

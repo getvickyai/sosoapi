@@ -42,6 +42,14 @@ test('timeline plan validation accepts demo fixture and rejects broken reference
   const badTz = structuredClone(demo)
   badTz.timezones = [{ label: 'BAD', timeZone: 'Mars/Olympus_Mons' }]
   assert.throws(() => validatePlan(badTz), Invalid)
+
+  const badScheduled = structuredClone(demo)
+  badScheduled.slots[0].scheduledAt = 'tomorrow at noon'
+  assert.throws(() => validatePlan(badScheduled), Invalid)
+
+  const validOffset = structuredClone(demo)
+  validOffset.slots[0].scheduledAt = '2026-12-23T11:30:00+08:00'
+  assert.equal(validatePlan(validOffset).plan.slots[0].scheduledAt, '2026-12-23T11:30:00+08:00')
 })
 
 test('HTTP 206/416 byte-range streaming, HEAD support, and path-traversal / symlink-escape guards', async (t) => {
@@ -217,11 +225,48 @@ test('Story Timeline Studio renders SosoAPI Light/Dark themes, flat multi-platfo
   assert.match(await page.locator('#topProgress').textContent(), /4 \/ 7 Approved/)
   assert.match(await page.locator('#btnCopyApprovalSummary').textContent(), /Copy Approved \(4\)/)
 
-  // Switch to Dark SosoAPI forest theme
+  // Switch to Dark SOTA obsidian-graphite theme
   await page.locator('#topThemeBtn').click()
   assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark')
   const darkBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
-  assert.equal(darkBg, 'rgb(16, 36, 29)')
+  assert.equal(darkBg, 'rgb(9, 12, 11)')
+
+  // Verify live countdown badges exist across Mini-Timeline, Drop header, Rail rows, and Flat cards
+  const cdSummary = await page.evaluate(() => {
+    const els = [...document.querySelectorAll('[data-countdown-at]')]
+    return {
+      total: els.length,
+      kinds: [...new Set(els.map((e) => e.dataset.cdKind))].sort(),
+      texts: els.map((e) => e.textContent),
+    }
+  })
+  assert.ok(cdSummary.total >= 10, `Expected >=10 countdown badges, got ${cdSummary.total}`)
+  assert.ok(cdSummary.kinds.includes('overdue'))
+  assert.ok(cdSummary.kinds.includes('soon'))
+  assert.ok(cdSummary.kinds.includes('upcoming'))
+  assert.ok(cdSummary.kinds.includes('live'))
+  assert.ok(cdSummary.texts.some((t) => /⚠️ Due \d+m ago/.test(t)))
+  assert.ok(cdSummary.texts.some((t) => /^in \d+m$/.test(t)))
+  assert.ok(cdSummary.texts.some((t) => /^in \d+h \d+m$/.test(t)))
+  assert.ok(cdSummary.texts.some((t) => /^Live \d+h ago$/.test(t)))
+
+  // Verify in-place tick updates countdown text WITHOUT replacing DOM nodes (protects <video> playback)
+  const tickCheck = await page.evaluate(() => {
+    const firstSoon = document.querySelector('[data-cd-kind="soon"]')
+    const card = document.querySelector('.flat-item')
+    const beforeText = firstSoon.textContent
+    card.__marker = 'preserved'
+    window.__timelineTick(Date.now() + 5 * 60_000)
+    return {
+      beforeText,
+      afterText: firstSoon.textContent,
+      nodePreserved: document.querySelector('.flat-item')?.__marker === 'preserved',
+      sameBadgeEl: firstSoon.isConnected,
+    }
+  })
+  assert.notEqual(tickCheck.beforeText, tickCheck.afterText)
+  assert.equal(tickCheck.nodePreserved, true)
+  assert.equal(tickCheck.sameBadgeEl, true)
 
   // Zero horizontal overflow across desktop & mobile widths
   for (const width of [1440, 1024, 834, 390, 320]) {
