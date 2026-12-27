@@ -1,6 +1,6 @@
-# Post to social media with your coding agent
+# SosoAPI — Post to social media with your coding agent (CLI & MCP)
 
-Install one skill to post to Threads, Facebook Pages, Instagram, X and YouTube. Give your agent the accounts, caption and any media, then ask for the links. You can name several destinations in one request.
+[SosoAPI](https://sosoapi.ai/) connects your coding agent to official social media APIs via one unified CLI and hosted MCP server (`https://sosoapi.ai`). Install one skill to post to Threads, Facebook Pages, Instagram, X and YouTube. Give your agent the accounts, caption and any media, then ask for the links. You can name several destinations in one request.
 
 ## Install
 
@@ -88,14 +88,14 @@ Publish this exact text now to @myhandle on Threads using SosoAPI:
 Use this repo's AGENTS.md. Return the confirmed Threads link.
 ```
 
-The agent runs the public `sosoapi@0.5.25` CLI. It resolves your workspace and account, sends the post once, and follows the same Post ID until Threads confirms. If the destination is ambiguous, it asks which account to use before posting.
+The agent runs the public `sosoapi@0.5.28` CLI. It resolves your workspace and account, sends the post once, and follows the same Post ID until Threads confirms. If the destination is ambiguous, it asks which account to use before posting.
 
 If your agent already has access to the workspace and Threads is connected, it goes straight to publishing the exact text you requested. If CLI access is missing, approve workspace access in SosoAPI. Meta approval and SosoAPI's account review are only for connecting a Threads account. You can register during CLI sign-in. For a shared workspace, accept the owner's invitation before granting agent access. Your coding agent may separately ask for terminal permission.
 
 ## Check the install without signing in
 
 ```sh
-npx -y sosoapi@0.5.25 posts --help
+npx -y sosoapi@0.5.28 posts --help
 ```
 
 The help should list `posts publish` and `posts status`. After signing in, run `node examples/threads-target.mjs` from this repo to check which Threads connection the CLI can use. This example displays account selection and readiness; it makes no publish call.
@@ -130,5 +130,15 @@ On November 16, 2026, both agents used `gpt-6.1-sol` at `xhigh` to publish the s
 The CLI used **87.8% fewer uncached input tokens** in this pair. Total tokens include all input and output, including cached input.
 
 **Chrome's 156.72 seconds include 69.45 seconds waiting in the browser-control relay queue.** The timings describe this benchmark setup. See the [benchmark protocol](docs/benchmark.md) for the measurement method.
+
+## Official links
+
+[![SosoAPI MCP connector](https://glama.ai/mcp/connectors/ai.sosoapi/sosoapi/badges/score.svg)](https://glama.ai/mcp/connectors/ai.sosoapi/sosoapi)
+
+- **Website**: [SosoAPI](https://sosoapi.ai/)
+- **npm**: [`sosoapi`](https://www.npmjs.com/package/sosoapi)
+- **Docs**: [Quick Start](https://sosoapi.ai/docs/quickstart) · [Claude Code & Codex Publishing Guide](https://sosoapi.ai/docs/claude-code-codex-social-publishing) · [MCP Setup](https://sosoapi.ai/setup.md) · [CLI Reference](https://sosoapi.ai/docs/cli-reference)
+- **MCP Directory**: [Glama MCP Connector](https://glama.ai/mcp/connectors/ai.sosoapi/sosoapi)
+- **Social**: [LinkedIn](https://www.linkedin.com/company/sosoapi) · [Threads (`@sosoapi.ai2`)](https://www.threads.com/@sosoapi.ai2) · [X (`@sosoapi_ai`)](https://x.com/sosoapi_ai) · [YouTube (`@sosoapi`)](https://www.youtube.com/@sosoapi)
 
 If the quickstart helps you, star this repo. Report a reproducible issue through [GitHub Issues](https://github.com/getvickyai/sosoapi/issues) with the CLI version and a redacted error message.
